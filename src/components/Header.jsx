@@ -7,10 +7,14 @@ export function Header({ carrito, sesion, cerrarSesion }) {
 
   return (
     <header>
-      <nav className="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+      <nav
+        className="navbar navbar-expand-lg navbar-light"
+        style={{ background: "var(--df-cream)", borderBottom: "1px solid rgba(91,58,51,0.08)" }}
+      >
         <div className="container">
-          <NavLink className="navbar-brand" to="/">
-            DulceFran 🍩
+          <NavLink className="navbar-brand df-brand d-flex align-items-center gap-2" to="/">
+            <span className="df-logo-mark" aria-hidden="true"></span>
+            DulceFran
           </NavLink>
 
           <button
@@ -42,8 +46,8 @@ export function Header({ carrito, sesion, cerrarSesion }) {
 
               {esStaff && (
                 <li className="nav-item">
-                  <NavLink className="nav-link fw-bold" to="/admin">
-                    Admin ⚙️
+                  <NavLink className="nav-link fw-bold" to="/admin" style={{ color: "var(--df-accent)" }}>
+                    Admin
                   </NavLink>
                 </li>
               )}
@@ -71,8 +75,8 @@ export function Header({ carrito, sesion, cerrarSesion }) {
               )}
 
               <li className="nav-item">
-                <NavLink className="nav-link" to="/carrito">
-                  Carrito 🛒 ({totalCarrito})
+                <NavLink className="nav-link fw-semibold" to="/carrito">
+                  Carrito ({totalCarrito})
                 </NavLink>
               </li>
             </ul>

@@ -10,25 +10,31 @@ export function Home({ productos }) {
   ).filter((p) => p !== undefined);
 
   return (
-    <div className="container py-5">
-      <section className="text-center mb-5">
-        <img
-          src={donaHero}
-          alt="Mini donas artesanales DulceFran"
-          className="img-fluid rounded mb-4"
-          style={{ maxHeight: "320px" }}
-        />
-        <h1>Bienvenida a DulceFran</h1>
-        <p className="mx-auto" style={{ maxWidth: "700px" }}>
-          DulceFran es un emprendimiento artesanal de mini donuts, gestionado por Panchita
-          desde Santiago, Región Metropolitana. Nació hace poco más de un año vendiendo por
-          Instagram y WhatsApp, y hoy contamos con más de 30 sabores y packs para toda
-          ocasión: cumpleaños, matrimonios y eventos corporativos.
-        </p>
+    <div>
+      <section
+        className="text-center py-5"
+        style={{ background: "var(--df-cream-deep)", borderRadius: "0 0 2rem 2rem" }}
+      >
+        <div className="container">
+          <span className="df-badge mb-3">Hecho a mano en Santiago</span>
+          <img
+            src={donaHero}
+            alt="Mini donas artesanales DulceFran"
+            className="img-fluid rounded-4 shadow mb-4 mt-3"
+            style={{ maxHeight: "320px" }}
+          />
+          <h1>Mini donas artesanales para cada antojo</h1>
+          <p className="mx-auto" style={{ maxWidth: "700px", color: "var(--df-cocoa-soft)" }}>
+            DulceFran es un emprendimiento artesanal de mini donuts, gestionado por Panchita
+            desde Santiago, Región Metropolitana. Nació hace poco más de un año vendiendo por
+            Instagram y WhatsApp, y hoy contamos con más de 30 sabores y packs para toda
+            ocasión: cumpleaños, matrimonios y eventos corporativos.
+          </p>
+        </div>
       </section>
 
-      <section>
-        <h2 className="mb-4">Productos destacados</h2>
+      <section className="container py-5">
+        <h2 className="mb-4 text-center">Productos destacados</h2>
         <div className="row g-4">
           {destacados.map((producto) => (
             <div className="col-12 col-sm-6 col-lg-3" key={producto.codigo}>
