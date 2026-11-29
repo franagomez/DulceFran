@@ -35,17 +35,36 @@ import {
 import "./App.css";
 
 function App() {
-  const [productos, setProductos] = useState(() => obtenerProductos());
+  // El catálogo ahora viene del backend (API real), ya no de localStorage.
+  // Parte vacío y se llena al montar el componente.
+  const [productos, setProductos] = useState([]);
+  const [cargandoProductos, setCargandoProductos] = useState(true);
+  const [errorProductos, setErrorProductos] = useState("");
+
+  useEffect(() => {
+    obtenerProductos()
+      .then((lista) => setProductos(lista))
+      .catch(() => setErrorProductos("No se pudo cargar el catálogo. ¿Está encendido el backend?"))
+      .finally(() => setCargandoProductos(false));
+  }, []);
+
+  function recargarProductos() {
+    return obtenerProductos().then((lista) => setProductos(lista));
+  }
+
   const [carrito, setCarrito] = useState(() => obtenerCarrito());
 
   useEffect(() => {
     guardarCarrito(carrito);
   }, [carrito]);
 
+  // La sesión SÍ se puede leer de forma sincrónica: vive en localStorage
+  // (token + datos de la usuaria) y se valida que el JWT no haya expirado,
+  // para que la sesión persista en recargas de página sin parpadeos.
   const [sesion, setSesion] = useState(() => obtenerSesion());
 
-  function iniciarSesionApp(correo, contrasena) {
-    const resultado = iniciarSesionData(correo, contrasena);
+  async function iniciarSesionApp(correo, contrasena) {
+    const resultado = await iniciarSesionData(correo, contrasena);
     if (resultado.ok) {
       setSesion(resultado.sesion);
     }
@@ -78,6 +97,12 @@ function App() {
       <Header carrito={carrito} sesion={sesion} cerrarSesion={cerrarSesionApp} />
 
       <main>
+        {errorProductos && (
+          <div className="alert alert-danger text-center mb-0 rounded-0">{errorProductos}</div>
+        )}
+        {cargandoProductos && (
+          <div className="text-center py-3 text-muted">Cargando catálogo...</div>
+        )}
         <Routes>
           <Route path="/" element={<Home productos={productos} />} />
           <Route path="/productos" element={<Productos productos={productos} />} />
@@ -117,7 +142,7 @@ function App() {
             <Route index element={<AdminHome sesion={sesion} productos={productos} />} />
             <Route
               path="productos"
-              element={<AdminProductos sesion={sesion} productos={productos} setProductos={setProductos} />}
+              element={<AdminProductos sesion={sesion} productos={productos} recargarProductos={recargarProductos} />}
             />
             <Route path="usuarias" element={<AdminUsuarias sesion={sesion} />} />
             <Route path="pedidos" element={<AdminPedidos />} />

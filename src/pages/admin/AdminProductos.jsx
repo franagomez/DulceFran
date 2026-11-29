@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   formatoPrecio,
-  obtenerProductos,
   agregarProducto,
   editarProducto,
   eliminarProducto,
@@ -25,7 +24,7 @@ const PRODUCTO_VACIO = {
   stockCritico: "",
 };
 
-export function AdminProductos({ sesion, productos, setProductos }) {
+export function AdminProductos({ sesion, productos, recargarProductos }) {
   const esSoloLectura = sesion.rol !== "Administrador";
 
   const [codigoOriginal, setCodigoOriginal] = useState("");
@@ -55,14 +54,18 @@ export function AdminProductos({ sesion, productos, setProductos }) {
     setForm(PRODUCTO_VACIO);
   }
 
-  function manejarEliminar(codigo) {
-    if (window.confirm("¿Eliminar este producto del catálogo?")) {
-      eliminarProducto(codigo);
-      setProductos(obtenerProductos());
+  async function manejarEliminar(codigo) {
+    if (!window.confirm("¿Eliminar este producto del catálogo?")) return;
+    try {
+      await eliminarProducto(codigo);
+      await recargarProductos();
+    } catch {
+      setEsError(true);
+      setMensaje("No se pudo eliminar el producto (revisa tu sesión o el backend).");
     }
   }
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault();
 
     const precio = Number(form.precio);
@@ -106,14 +109,14 @@ export function AdminProductos({ sesion, productos, setProductos }) {
     };
 
     const resultado = codigoOriginal
-      ? editarProducto(codigoOriginal, datosProducto)
-      : agregarProducto(datosProducto);
+      ? await editarProducto(codigoOriginal, datosProducto)
+      : await agregarProducto(datosProducto);
 
     if (resultado.ok) {
       setEsError(false);
       setMensaje(codigoOriginal ? "Producto actualizado." : "Producto agregado.");
       limpiarFormulario();
-      setProductos(obtenerProductos());
+      await recargarProductos();
     } else {
       setEsError(true);
       setMensaje(resultado.mensaje);

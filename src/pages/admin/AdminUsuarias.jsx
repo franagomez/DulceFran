@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   obtenerUsuarios,
   agregarUsuarioAdmin,
@@ -11,11 +11,27 @@ const ROLES = ["Administrador", "Vendedor"];
 const USUARIO_VACIO = { nombre: "", correo: "", contrasena: "", rol: "Vendedor" };
 
 export function AdminUsuarias({ sesion }) {
-  const [usuarios, setUsuarios] = useState(() => obtenerUsuarios());
+  const [usuarios, setUsuarios] = useState([]);
   const [correoOriginal, setCorreoOriginal] = useState("");
   const [form, setForm] = useState(USUARIO_VACIO);
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
+
+  function recargarUsuarios() {
+    return obtenerUsuarios()
+      .then(setUsuarios)
+      .catch(() => {
+        setEsError(true);
+        setMensaje("No se pudo cargar la lista de usuarias.");
+      });
+  }
+
+  useEffect(() => {
+    if (sesion.rol === "Administrador") {
+      recargarUsuarios();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (sesion.rol !== "Administrador") {
     return (
@@ -34,7 +50,11 @@ export function AdminUsuarias({ sesion }) {
     setForm({
       nombre: usuario.nombre,
       correo: usuario.correo,
-      contrasena: usuario.contrasena,
+      // La contraseña ya no se guarda en texto plano (el backend solo
+      // guarda el hash), así que no se puede pre-rellenar: se deja en
+      // blanco y, si no se escribe nada nuevo, el backend mantiene la
+      // contraseña actual.
+      contrasena: "",
       rol: usuario.rol,
     });
     setMensaje("");
@@ -46,17 +66,21 @@ export function AdminUsuarias({ sesion }) {
     setMensaje("");
   }
 
-  function manejarEliminar(correo) {
-    if (window.confirm("¿Eliminar esta usuaria?")) {
-      eliminarUsuario(correo);
-      setUsuarios(obtenerUsuarios());
+  async function manejarEliminar(correo) {
+    if (!window.confirm("¿Eliminar esta usuaria?")) return;
+    try {
+      await eliminarUsuario(correo);
+      await recargarUsuarios();
       if (correoOriginal === correo) {
         limpiarFormulario();
       }
+    } catch {
+      setEsError(true);
+      setMensaje("No se pudo eliminar la usuaria.");
     }
   }
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault();
 
     if (!esCorreoValido(form.correo)) {
@@ -64,18 +88,18 @@ export function AdminUsuarias({ sesion }) {
       setMensaje("El correo no es válido (debe ser @duoc.cl, @profesor.duoc.cl o @gmail.com).");
       return;
     }
-    if (!esContrasenaValida(form.contrasena)) {
+    // Al editar, la contraseña es opcional (vacía = no cambiarla).
+    // Al crear una usuaria nueva, sí es obligatoria.
+    const contrasenaObligatoria = !correoOriginal;
+    if ((contrasenaObligatoria || form.contrasena) && !esContrasenaValida(form.contrasena)) {
       setEsError(true);
       setMensaje("La contraseña debe tener entre 4 y 10 caracteres.");
       return;
     }
 
-    let resultado;
-    if (correoOriginal) {
-      resultado = editarUsuarioAdmin(correoOriginal, form);
-    } else {
-      resultado = agregarUsuarioAdmin(form);
-    }
+    const resultado = correoOriginal
+      ? await editarUsuarioAdmin(correoOriginal, form)
+      : await agregarUsuarioAdmin(form);
 
     if (!resultado.ok) {
       setEsError(true);
@@ -83,7 +107,7 @@ export function AdminUsuarias({ sesion }) {
       return;
     }
 
-    setUsuarios(obtenerUsuarios());
+    await recargarUsuarios();
     setEsError(false);
     setMensaje(correoOriginal ? "Usuaria editada." : "Usuaria agregada.");
     limpiarFormulario();
@@ -142,17 +166,20 @@ export function AdminUsuarias({ sesion }) {
             className="form-control"
             value={form.correo}
             onChange={(e) => actualizarCampo("correo", e.target.value)}
+            disabled={!!correoOriginal}
             required
           />
         </div>
 
         <div className="col-12 col-md-6">
-          <label className="form-label">Contraseña</label>
+          <label className="form-label">
+            Contraseña{correoOriginal && <span className="text-muted"> (déjala en blanco para no cambiarla)</span>}
+          </label>
           <input
             className="form-control"
             value={form.contrasena}
             onChange={(e) => actualizarCampo("contrasena", e.target.value)}
-            required
+            required={!correoOriginal}
           />
         </div>
 

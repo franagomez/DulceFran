@@ -9,7 +9,9 @@ export function Login({ iniciarSesionApp }) {
   const [contrasena, setContrasena] = useState("");
   const [mensaje, setMensaje] = useState("");
 
-  function manejarEnvio(e) {
+  const [enviando, setEnviando] = useState(false);
+
+  async function manejarEnvio(e) {
     e.preventDefault();
 
     if (!esCorreoValido(correo)) {
@@ -21,7 +23,9 @@ export function Login({ iniciarSesionApp }) {
       return;
     }
 
-    const resultado = iniciarSesionApp(correo.trim(), contrasena);
+    setEnviando(true);
+    const resultado = await iniciarSesionApp(correo.trim(), contrasena);
+    setEnviando(false);
 
     if (resultado.ok) {
       navigate("/");
@@ -45,7 +49,9 @@ export function Login({ iniciarSesionApp }) {
           <input id="contrasena" type="password" className="form-control" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">Entrar</button>
+        <button type="submit" className="btn btn-primary w-100" disabled={enviando}>
+          {enviando ? "Entrando..." : "Entrar"}
+        </button>
 
         {mensaje && <p className="mt-3 text-danger">{mensaje}</p>}
       </form>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { esLargoValido, esCorreoValido } from "../data/validaciones";
+import { enviarMensaje } from "../data/mensajes";
 
 export function Contacto() {
   const [nombre, setNombre] = useState("");
@@ -7,8 +8,9 @@ export function Contacto() {
   const [comentario, setComentario] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
+  const [enviando, setEnviando] = useState(false);
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault();
 
     if (!esLargoValido(nombre, 2, 100)) {
@@ -27,11 +29,24 @@ export function Contacto() {
       return;
     }
 
-    setEsError(false);
-    setMensaje("¡Gracias por escribirnos! Te responderemos apenas podamos.");
-    setNombre("");
-    setCorreo("");
-    setComentario("");
+    setEnviando(true);
+    const resultado = await enviarMensaje({
+      nombre: nombre.trim(),
+      correo: correo.trim(),
+      comentario: comentario.trim(),
+    });
+    setEnviando(false);
+
+    if (resultado.ok) {
+      setEsError(false);
+      setMensaje("¡Gracias por escribirnos! Te responderemos apenas podamos.");
+      setNombre("");
+      setCorreo("");
+      setComentario("");
+    } else {
+      setEsError(true);
+      setMensaje(resultado.mensaje);
+    }
   }
 
   return (
@@ -58,7 +73,9 @@ export function Contacto() {
           <textarea className="form-control" rows="5" value={comentario} onChange={(e) => setComentario(e.target.value)} />
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">Enviar mensaje</button>
+        <button type="submit" className="btn btn-primary w-100" disabled={enviando}>
+          {enviando ? "Enviando..." : "Enviar mensaje"}
+        </button>
 
         {mensaje && <p className={`mt-3 ${esError ? "text-danger" : "text-success"}`}>{mensaje}</p>}
       </form>

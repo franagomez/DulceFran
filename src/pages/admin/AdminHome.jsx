@@ -1,10 +1,22 @@
+import { useEffect, useState } from "react";
 import { obtenerUsuarios } from "../../data/usuarios";
 import { obtenerPedidos } from "../../data/pedidos";
 
 export function AdminHome({ sesion, productos }) {
   const enAlerta = productos.filter((p) => p.stock <= p.stockCritico);
   const pedidos = obtenerPedidos();
-  const usuarias = sesion.rol === "Administrador" ? obtenerUsuarios() : [];
+
+  // obtenerUsuarios() ahora habla con el backend (requiere JWT de
+  // Administrador), así que es asíncrono: se carga en un useEffect.
+  const [usuarias, setUsuarias] = useState([]);
+
+  useEffect(() => {
+    if (sesion.rol === "Administrador") {
+      obtenerUsuarios()
+        .then(setUsuarias)
+        .catch(() => setUsuarias([]));
+    }
+  }, [sesion.rol]);
 
   return (
     <div>

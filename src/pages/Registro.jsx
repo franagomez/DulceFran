@@ -23,7 +23,9 @@ export function Registro() {
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
 
-  function manejarEnvio(e) {
+  const [enviando, setEnviando] = useState(false);
+
+  async function manejarEnvio(e) {
     e.preventDefault();
 
     if (!esLargoValido(nombre, 3, 100)) {
@@ -57,7 +59,8 @@ export function Registro() {
       return;
     }
 
-    const resultado = registrarUsuario({
+    setEnviando(true);
+    const resultado = await registrarUsuario({
       nombre: nombre.trim(),
       correo: correo.trim(),
       contrasena,
@@ -65,6 +68,7 @@ export function Registro() {
       region,
       comuna: comuna.trim(),
     });
+    setEnviando(false);
 
     if (resultado.ok) {
       setEsError(false);
@@ -121,7 +125,9 @@ export function Registro() {
           <input className="form-control" value={comuna} onChange={(e) => setComuna(e.target.value)} />
         </div>
 
-        <button type="submit" className="btn btn-primary w-100">Registrarme</button>
+        <button type="submit" className="btn btn-primary w-100" disabled={enviando}>
+          {enviando ? "Creando cuenta..." : "Registrarme"}
+        </button>
 
         {mensaje && (
           <p className={`mt-3 ${esError ? "text-danger" : "text-success"}`}>{mensaje}</p>
