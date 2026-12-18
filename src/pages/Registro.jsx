@@ -9,6 +9,15 @@ const REGIONES = [
   "La Araucanía", "Los Ríos", "Los Lagos", "Aysén", "Magallanes",
 ];
 
+// Sugerencias para el campo comuna (datalist): no restringe, solo ayuda a
+// autocompletar las comunas más comunes de la Región Metropolitana, donde
+// opera la mayoría de nuestras clientas.
+const COMUNAS_SUGERIDAS = [
+  "Santiago", "Providencia", "Las Condes", "Ñuñoa", "La Florida",
+  "Maipú", "Puente Alto", "San Miguel", "Vitacura", "La Reina",
+  "Macul", "Peñalolén", "Independencia", "Recoleta", "Quilicura",
+];
+
 export function Registro() {
   const navigate = useNavigate();
 
@@ -86,33 +95,79 @@ export function Registro() {
 
       <form onSubmit={manejarEnvio}>
         <div className="mb-3">
-          <label className="form-label">Nombre</label>
-          <input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <label htmlFor="registro-nombre" className="form-label">Nombre</label>
+          <input
+            id="registro-nombre"
+            name="name"
+            autoComplete="name"
+            className="form-control"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Correo</label>
-          <input type="email" className="form-control" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+          <label htmlFor="registro-correo" className="form-label">Correo</label>
+          <input
+            id="registro-correo"
+            name="email"
+            type="email"
+            autoComplete="email"
+            className="form-control"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Contraseña</label>
-          <input type="password" className="form-control" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+          <label htmlFor="registro-contrasena" className="form-label">Contraseña</label>
+          <input
+            id="registro-contrasena"
+            name="new-password"
+            type="password"
+            autoComplete="new-password"
+            className="form-control"
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Confirmar contraseña</label>
-          <input type="password" className="form-control" value={confirmar} onChange={(e) => setConfirmar(e.target.value)} />
+          <label htmlFor="registro-confirmar" className="form-label">Confirmar contraseña</label>
+          <input
+            id="registro-confirmar"
+            name="confirmar-password"
+            type="password"
+            autoComplete="new-password"
+            className="form-control"
+            value={confirmar}
+            onChange={(e) => setConfirmar(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Teléfono (opcional)</label>
-          <input className="form-control" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+          <label htmlFor="registro-telefono" className="form-label">Teléfono (opcional)</label>
+          <input
+            id="registro-telefono"
+            name="tel"
+            type="tel"
+            autoComplete="tel"
+            className="form-control"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Región</label>
-          <select className="form-select" value={region} onChange={(e) => setRegion(e.target.value)}>
+          <label htmlFor="registro-region" className="form-label">Región</label>
+          <select
+            id="registro-region"
+            name="address-level1"
+            autoComplete="address-level1"
+            className="form-select"
+            value={region}
+            onChange={(e) => setRegion(e.target.value)}
+          >
             <option value="">Selecciona tu región</option>
             {REGIONES.map((r) => (
               <option key={r} value={r}>{r}</option>
@@ -121,8 +176,21 @@ export function Registro() {
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Comuna</label>
-          <input className="form-control" value={comuna} onChange={(e) => setComuna(e.target.value)} />
+          <label htmlFor="registro-comuna" className="form-label">Comuna</label>
+          <input
+            id="registro-comuna"
+            name="address-level2"
+            autoComplete="address-level2"
+            list="lista-comunas"
+            className="form-control"
+            value={comuna}
+            onChange={(e) => setComuna(e.target.value)}
+          />
+          <datalist id="lista-comunas">
+            {COMUNAS_SUGERIDAS.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={enviando}>

@@ -59,18 +59,40 @@ export function Contacto() {
 
       <form onSubmit={manejarEnvio}>
         <div className="mb-3">
-          <label className="form-label">Nombre</label>
-          <input className="form-control" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+          <label htmlFor="contacto-nombre" className="form-label">Nombre</label>
+          <input
+            id="contacto-nombre"
+            name="name"
+            autoComplete="name"
+            className="form-control"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Correo electrónico</label>
-          <input type="email" className="form-control" value={correo} onChange={(e) => setCorreo(e.target.value)} />
+          <label htmlFor="contacto-correo" className="form-label">Correo electrónico</label>
+          <input
+            id="contacto-correo"
+            name="email"
+            type="email"
+            autoComplete="email"
+            className="form-control"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Comentario</label>
-          <textarea className="form-control" rows="5" value={comentario} onChange={(e) => setComentario(e.target.value)} />
+          <label htmlFor="contacto-comentario" className="form-label">Comentario</label>
+          <textarea
+            id="contacto-comentario"
+            name="comentario"
+            className="form-control"
+            rows="5"
+            value={comentario}
+            onChange={(e) => setComentario(e.target.value)}
+          />
         </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={enviando}>

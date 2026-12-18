@@ -21,7 +21,7 @@ export function Home({ productos }) {
             src={donaHero}
             alt="Mini donas artesanales DulceFran"
             className="img-fluid rounded-4 shadow mb-4 mt-3"
-            style={{ maxHeight: "320px" }}
+            style={{ maxHeight: "520px", width: "100%", maxWidth: "720px", objectFit: "cover" }}
           />
           <h1>Mini donas artesanales para cada antojo</h1>
           <p className="mx-auto" style={{ maxWidth: "700px", color: "var(--df-cocoa-soft)" }}>

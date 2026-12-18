@@ -91,7 +91,7 @@ export async function peticion(ruta, { method = "GET", body, conAuth = true } = 
   // 204 No Content (DELETE exitoso): no hay body que parsear.
   if (respuesta.status === 204) return null;
 
-  let datos = null;
+  let datos;
   try {
     datos = await respuesta.json();
   } catch {
