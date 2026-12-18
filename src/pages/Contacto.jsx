@@ -8,27 +8,25 @@ export function Contacto() {
   const [comentario, setComentario] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
+  const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
 
   async function manejarEnvio(e) {
     e.preventDefault();
 
-    if (!esLargoValido(nombre, 2, 100)) {
+    const erroresCampos = {
+      nombre: esLargoValido(nombre, 2, 100) ? "" : "El nombre debe tener entre 2 y 100 caracteres.",
+      correo: esCorreoValido(correo) ? "" : "Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com",
+      comentario: esLargoValido(comentario, 1, 500) ? "" : "El comentario es obligatorio (máximo 500 caracteres).",
+    };
+    setErrores(erroresCampos);
+    if (Object.values(erroresCampos).some(Boolean)) {
       setEsError(true);
-      setMensaje("El nombre debe tener entre 2 y 100 caracteres.");
-      return;
-    }
-    if (!esCorreoValido(correo)) {
-      setEsError(true);
-      setMensaje("Usa un correo @duoc.cl, @profesor.duoc.cl o @gmail.com");
-      return;
-    }
-    if (!esLargoValido(comentario, 1, 500)) {
-      setEsError(true);
-      setMensaje("El comentario es obligatorio (máximo 500 caracteres).");
+      setMensaje("Revisa los campos marcados en rojo.");
       return;
     }
 
+    setMensaje("");
     setEnviando(true);
     const resultado = await enviarMensaje({
       nombre: nombre.trim(),
@@ -39,6 +37,7 @@ export function Contacto() {
 
     if (resultado.ok) {
       setEsError(false);
+      setErrores({});
       setMensaje("¡Gracias por escribirnos! Te responderemos apenas podamos.");
       setNombre("");
       setCorreo("");
@@ -64,10 +63,11 @@ export function Contacto() {
             id="contacto-nombre"
             name="name"
             autoComplete="name"
-            className="form-control"
+            className={`form-control ${errores.nombre ? "is-invalid" : ""}`}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
           />
+          {errores.nombre && <div className="invalid-feedback">{errores.nombre}</div>}
         </div>
 
         <div className="mb-3">
@@ -77,10 +77,11 @@ export function Contacto() {
             name="email"
             type="email"
             autoComplete="email"
-            className="form-control"
+            className={`form-control ${errores.correo ? "is-invalid" : ""}`}
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
           />
+          {errores.correo && <div className="invalid-feedback">{errores.correo}</div>}
         </div>
 
         <div className="mb-3">
@@ -88,11 +89,12 @@ export function Contacto() {
           <textarea
             id="contacto-comentario"
             name="comentario"
-            className="form-control"
+            className={`form-control ${errores.comentario ? "is-invalid" : ""}`}
             rows="5"
             value={comentario}
             onChange={(e) => setComentario(e.target.value)}
           />
+          {errores.comentario && <div className="invalid-feedback">{errores.comentario}</div>}
         </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={enviando}>

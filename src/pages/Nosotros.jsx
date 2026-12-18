@@ -33,6 +33,19 @@ export function Nosotros() {
         Esta tienda online nace para que puedas ver el catálogo completo, armar tu pedido y
         conocer los precios de inmediato, sin tener que esperar una respuesta por chat.
       </p>
+
+      <h2 className="h4 mt-5 mb-3">Mira cómo preparamos nuestras mini donas</h2>
+      <video
+        className="shadow-sm rounded-4"
+        style={{ width: "100%", maxWidth: "360px", display: "block", margin: "0 auto" }}
+        src="/video/proceso-donas.mp4"
+        controls
+        playsInline
+        preload="metadata"
+      >
+        Tu navegador no soporta el video. Puedes descargarlo
+        <a href="/video/proceso-donas.mp4"> aquí</a>.
+      </video>
     </div>
   );
 }

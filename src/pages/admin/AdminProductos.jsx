@@ -31,12 +31,14 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
   const [form, setForm] = useState(PRODUCTO_VACIO);
   const [mensaje, setMensaje] = useState("");
   const [esError, setEsError] = useState(false);
+  const [errores, setErrores] = useState({});
 
   function actualizarCampo(campo, valor) {
     setForm((actual) => ({ ...actual, [campo]: valor }));
   }
 
   function cargarEnFormulario(producto) {
+    setErrores({});
     setCodigoOriginal(producto.codigo);
     setForm({
       codigo: producto.codigo,
@@ -52,6 +54,7 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
   function limpiarFormulario() {
     setCodigoOriginal("");
     setForm(PRODUCTO_VACIO);
+    setErrores({});
   }
 
   async function manejarEliminar(codigo) {
@@ -72,31 +75,27 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
     const stock = Number(form.stock);
     const stockCritico = form.stockCritico === "" ? 0 : Number(form.stockCritico);
 
-    if (form.codigo.trim().length < 3 || form.codigo.trim().length > 10) {
+    const erroresCampos = {
+      codigo:
+        form.codigo.trim().length < 3 || form.codigo.trim().length > 10
+          ? "El código debe tener entre 3 y 10 caracteres."
+          : "",
+      nombre:
+        form.nombre.trim().length < 3 || form.nombre.trim().length > 100
+          ? "El nombre debe tener entre 3 y 100 caracteres."
+          : "",
+      categoria: form.categoria ? "" : "Selecciona una categoría.",
+      precio: isNaN(precio) || precio < 0 ? "Ingresa un precio válido (0 o más)." : "",
+      stock: isNaN(stock) || stock < 0 ? "Ingresa un stock válido (0 o más)." : "",
+    };
+    setErrores(erroresCampos);
+    if (Object.values(erroresCampos).some(Boolean)) {
       setEsError(true);
-      setMensaje("El código debe tener entre 3 y 10 caracteres.");
+      setMensaje("Revisa los campos marcados en rojo.");
       return;
     }
-    if (form.nombre.trim().length < 3 || form.nombre.trim().length > 100) {
-      setEsError(true);
-      setMensaje("El nombre debe tener entre 3 y 100 caracteres.");
-      return;
-    }
-    if (!form.categoria) {
-      setEsError(true);
-      setMensaje("Selecciona una categoría.");
-      return;
-    }
-    if (isNaN(precio) || precio < 0) {
-      setEsError(true);
-      setMensaje("Ingresa un precio válido (0 o más).");
-      return;
-    }
-    if (isNaN(stock) || stock < 0) {
-      setEsError(true);
-      setMensaje("Ingresa un stock válido (0 o más).");
-      return;
-    }
+
+    setMensaje("");
 
     const datosProducto = {
       codigo: form.codigo.trim(),
@@ -114,6 +113,7 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
 
     if (resultado.ok) {
       setEsError(false);
+      setErrores({});
       setMensaje(codigoOriginal ? "Producto actualizado." : "Producto agregado.");
       limpiarFormulario();
       await recargarProductos();
@@ -176,30 +176,49 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
 
           <div className="row g-3">
             <div className="col-6 col-md-3">
-              <label className="form-label">Código</label>
+              <label htmlFor="producto-codigo" className="form-label">Código</label>
               <input
-                className="form-control"
+                id="producto-codigo"
+                name="codigo"
+                className={`form-control ${errores.codigo ? "is-invalid" : ""}`}
                 value={form.codigo}
                 onChange={(e) => actualizarCampo("codigo", e.target.value)}
                 disabled={!!codigoOriginal}
               />
+              {errores.codigo && <div className="invalid-feedback">{errores.codigo}</div>}
             </div>
             <div className="col-6 col-md-5">
-              <label className="form-label">Nombre</label>
-              <input className="form-control" value={form.nombre} onChange={(e) => actualizarCampo("nombre", e.target.value)} />
+              <label htmlFor="producto-nombre" className="form-label">Nombre</label>
+              <input
+                id="producto-nombre"
+                name="nombre"
+                className={`form-control ${errores.nombre ? "is-invalid" : ""}`}
+                value={form.nombre}
+                onChange={(e) => actualizarCampo("nombre", e.target.value)}
+              />
+              {errores.nombre && <div className="invalid-feedback">{errores.nombre}</div>}
             </div>
             <div className="col-6 col-md-4">
-              <label className="form-label">Categoría</label>
-              <select className="form-select" value={form.categoria} onChange={(e) => actualizarCampo("categoria", e.target.value)}>
+              <label htmlFor="producto-categoria" className="form-label">Categoría</label>
+              <select
+                id="producto-categoria"
+                name="categoria"
+                className={`form-select ${errores.categoria ? "is-invalid" : ""}`}
+                value={form.categoria}
+                onChange={(e) => actualizarCampo("categoria", e.target.value)}
+              >
                 <option value="">Selecciona</option>
                 {CATEGORIAS.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
+              {errores.categoria && <div className="invalid-feedback">{errores.categoria}</div>}
             </div>
             <div className="col-12">
-              <label className="form-label">Descripción</label>
+              <label htmlFor="producto-descripcion" className="form-label">Descripción</label>
               <textarea
+                id="producto-descripcion"
+                name="descripcion"
                 className="form-control"
                 rows="2"
                 value={form.descripcion}
@@ -207,16 +226,39 @@ export function AdminProductos({ sesion, productos, recargarProductos }) {
               />
             </div>
             <div className="col-4">
-              <label className="form-label">Precio</label>
-              <input type="number" className="form-control" value={form.precio} onChange={(e) => actualizarCampo("precio", e.target.value)} />
+              <label htmlFor="producto-precio" className="form-label">Precio</label>
+              <input
+                id="producto-precio"
+                name="precio"
+                type="number"
+                className={`form-control ${errores.precio ? "is-invalid" : ""}`}
+                value={form.precio}
+                onChange={(e) => actualizarCampo("precio", e.target.value)}
+              />
+              {errores.precio && <div className="invalid-feedback">{errores.precio}</div>}
             </div>
             <div className="col-4">
-              <label className="form-label">Stock</label>
-              <input type="number" className="form-control" value={form.stock} onChange={(e) => actualizarCampo("stock", e.target.value)} />
+              <label htmlFor="producto-stock" className="form-label">Stock</label>
+              <input
+                id="producto-stock"
+                name="stock"
+                type="number"
+                className={`form-control ${errores.stock ? "is-invalid" : ""}`}
+                value={form.stock}
+                onChange={(e) => actualizarCampo("stock", e.target.value)}
+              />
+              {errores.stock && <div className="invalid-feedback">{errores.stock}</div>}
             </div>
             <div className="col-4">
-              <label className="form-label">Stock crítico</label>
-              <input type="number" className="form-control" value={form.stockCritico} onChange={(e) => actualizarCampo("stockCritico", e.target.value)} />
+              <label htmlFor="producto-stock-critico" className="form-label">Stock crítico</label>
+              <input
+                id="producto-stock-critico"
+                name="stockCritico"
+                type="number"
+                className="form-control"
+                value={form.stockCritico}
+                onChange={(e) => actualizarCampo("stockCritico", e.target.value)}
+              />
             </div>
           </div>
 
